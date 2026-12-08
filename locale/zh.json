@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "多消息选择与操作",
+    "description": "在提问和回答的图标栏添加无文字选择框，选中后可引用、分享到其他会话或导出为 Markdown。",
+    "detail": "docs/DETAIL.md"
+  }
+}

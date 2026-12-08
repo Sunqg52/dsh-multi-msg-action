@@ -1,0 +1,3 @@
+- insert:
+    - id: multi-msg-action
+      name: '@local/multi-msg-action'

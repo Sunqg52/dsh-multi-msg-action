@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Multi-message Actions",
+    "description": "Adds text-free selection checkboxes to questions and answers, with quote, share-to-session, and Markdown export actions.",
+    "detail": "docs/DETAIL.md"
+  }
+}
