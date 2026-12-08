@@ -333,12 +333,14 @@ window.__ModuleLoader__.load({
       const actionsDisabled = !inputActions || phase !== 'plain' || parts.text.length === 0
 
       // Find the assistant answer in the same turn for linked selection.
+      // useChat is a hook: it must be called unconditionally at component top
+      // level. Calling it inside useMemo breaks React's hook ordering.
+      const nodes = useChat(s => s.nodes)
       const link = useMemo(() => {
         const id = data.messageId
-        if (id === undefined || !useChat) return { aid: undefined, atext: '' }
+        if (id === undefined) return { aid: undefined, atext: '' }
         const turn = turnOf(node)
         if (turn === undefined) return { aid: undefined, atext: '' }
-        const nodes = useChat(s => s.nodes)
         let aid, atext = ''
         // Prefer the turn-tail closing node: it holds the durable messageId.
         for (const n of nodes.values()) {
@@ -364,7 +366,7 @@ window.__ModuleLoader__.load({
           }
         }
         return { aid, atext }
-      }, [data.messageId, node, useChat])
+      }, [data.messageId, node, nodes])
 
       const selected = useSelections().has(data.messageId)
       const onSelect = useCallback(() => {
@@ -398,9 +400,11 @@ window.__ModuleLoader__.load({
     /* ---------- assistant answer selection icon ---------- */
     const AnswerSelectAction = memo(function AnswerSelectAction({ messageId, useChat, t }) {
       const selected = useSelections().has(messageId)
+      // useChat is a hook: call it unconditionally at component top level,
+      // never inside useMemo (that breaks React's hook ordering).
+      const nodes = useChat(s => s.nodes)
       const info = useMemo(() => {
-        if (!useChat) return { text: '', qid: undefined }
-        const nodes = useChat(s => s.nodes)
+        if (!nodes) return { text: '', qid: undefined }
         let turn
         for (const n of nodes.values()) {
           if (!n || n.kind !== 'turn-tail' || !n.data) continue
@@ -425,7 +429,7 @@ window.__ModuleLoader__.load({
         const first = Array.from(nodes.values()).find(n => n && n.kind === 'turn-tail' && n.data && n.data.turn === turn && n.data.closing && n.data.closing.finalNode && n.data.closing.finalNode.messageId === messageId)
         const text = first ? assistantText(first.data.closing) : ''
         return { text, qid }
-      }, [messageId, useChat])
+      }, [messageId, nodes])
       const onClick = useCallback(() => toggleAnswer(messageId, info.text, info.qid), [messageId, info.text, info.qid])
       const label = selected ? tr(t, 'select.on') : tr(t, 'select')
       return h(Tooltip, { label },
